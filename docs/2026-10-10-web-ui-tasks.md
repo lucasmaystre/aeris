@@ -296,6 +296,11 @@ button. Desktop stays pixel-identical.
 - [x] H.1 Tighter lists: 0.25em between items, 0.5em after the paragraph that introduces a list
 - [x] H.2 New note clears the sidebar's highlight (it stayed on the note the URL still names)
 - [x] H.3 Logo: an indigo ring left of "æris", also the favicon (SVG) and the iPhone home-screen icon
+- [ ] H.4 Tab in the editor inserts 4 spaces (markdown2 nests lists at 4) instead of leaving the
+  textarea; Shift+Tab un-indents. Insert with `execCommand("insertText")`, which keeps Cmd+Z
+  (setting `value` or `setRangeText` empties the undo history); skip while `isComposing`. A way
+  out with the keyboard: Cmd+Enter saves, Escape lets the next Tab move focus. Indenting whole
+  selected lines, or a list item from anywhere on its line, only if missed.
 
 ## Backlog
 
