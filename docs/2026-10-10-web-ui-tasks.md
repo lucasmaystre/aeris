@@ -235,6 +235,19 @@ From H.1 (2026-10-12):
   Automatic" with a mouse connected), not the app: measured 15 px with and without daisyUI's
   `scrollbar-color`. Left alone.
 
+From H.4 (2026-12-30):
+
+- Tab inserts 4 spaces at the caret (replacing a selection, as typing would); Shift+Tab removes up
+  to 4 leading spaces from the caret's line, keeping the caret on the same text. Both go through
+  `execCommand` (`insertText`, `delete`), so undo works: one undo reverts a Shift+Tab, and
+  consecutive Tabs coalesce into one undo step, like typed text.
+- Ways out: Cmd+Enter (Ctrl+Enter) saves through `requestSubmit`, so htmx handles it like the Save
+  button; after Escape, the next Tab or Shift+Tab moves focus. Any other key, or the focus moving,
+  cancels Escape's pass.
+- Tested in the sandbox with real key presses. The harness's Cmd+Z doesn't reach the browser's
+  undo, and its typing sends no key events: undo checked with `execCommand("undo")`, and Escape's
+  reset with a real key press. Phones have no Tab key: nothing changes there.
+
 From H.5 (2026-12-30):
 
 - The typography plugin's defaults behind three complaints (notes 79 and 80): a nested list had
@@ -319,7 +332,7 @@ button. Desktop stays pixel-identical.
 - [x] H.1 Tighter lists: 0.25em between items, 0.5em after the paragraph that introduces a list
 - [x] H.2 New note clears the sidebar's highlight (it stayed on the note the URL still names)
 - [x] H.3 Logo: an indigo ring left of "æris", also the favicon (SVG) and the iPhone home-screen icon
-- [ ] H.4 Tab in the editor inserts 4 spaces (markdown2 nests lists at 4) instead of leaving the
+- [x] H.4 Tab in the editor inserts 4 spaces (markdown2 nests lists at 4) instead of leaving the
   textarea; Shift+Tab un-indents. Insert with `execCommand("insertText")`, which keeps Cmd+Z
   (setting `value` or `setRangeText` empties the undo history); skip while `isComposing`. A way
   out with the keyboard: Cmd+Enter saves, Escape lets the next Tab move focus. Indenting whole

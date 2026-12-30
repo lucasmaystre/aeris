@@ -1,5 +1,5 @@
 // aeris: small browser-side behaviour, loaded on every page after htmx. Sections: times, search,
-// ranking, tags, the current note; all event handling is wired up at the end.
+// ranking, tags, the current note, the editor; all event handling is wired up at the end.
 
 // --- Times -------------------------------------------------------------------------------------
 // The server renders <time datetime="..."> in UTC, or as "3 minutes ago" (`data-ago`); here they
@@ -218,6 +218,51 @@ function markCurrent() {
   }
 }
 
+// --- Editor ------------------------------------------------------------------------------------
+// Tab indents by 4 spaces (markdown2 nests lists at 4) instead of leaving the textarea; Shift+Tab
+// un-indents the line. Edits go through `execCommand`, the one way to keep the browser's undo
+// history (setting `value` or `setRangeText` empties it). Ways out with the keyboard: Cmd+Enter
+// (Ctrl+Enter) saves, and after Escape the next Tab moves focus as usual.
+
+const INDENT = "    ";
+let tabLeaves = false; // Set by Escape: the next Tab moves focus.
+
+// Replace the selection with `text`, as typing would, undoably.
+function replaceSelection(field, text) {
+  const done = text
+    ? document.execCommand("insertText", false, text)
+    : document.execCommand("delete");
+  if (!done) field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+}
+
+// Remove up to 4 spaces from the start of the line the selection starts on, keeping the selection
+// on the same text.
+function unindent(field) {
+  const { value, selectionStart, selectionEnd } = field;
+  const lineStart = value.slice(0, selectionStart).lastIndexOf("\n") + 1;
+  const spaces = value.slice(lineStart, lineStart + INDENT.length).match(/^ */)[0].length;
+  if (!spaces) return;
+  field.setSelectionRange(lineStart, lineStart + spaces);
+  replaceSelection(field, "");
+  const shift = (position) => Math.max(lineStart, position - spaces);
+  field.setSelectionRange(shift(selectionStart), shift(selectionEnd));
+}
+
+function editorKeydown(event) {
+  const field = event.target;
+  if (event.isComposing) return;
+  const leave = tabLeaves;
+  if (event.key !== "Shift") tabLeaves = event.key === "Escape"; // Shift+Tab may follow Escape.
+  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    field.form.requestSubmit();
+  } else if (event.key === "Tab" && !leave && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.preventDefault();
+    if (event.shiftKey) unindent(field);
+    else replaceSelection(field, INDENT);
+  }
+}
+
 // --- Events ------------------------------------------------------------------------------------
 
 // On the initial page and every fragment htmx swaps in (the sidebar, a note, ranked results).
@@ -236,6 +281,10 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.target.matches("textarea[name=content]")) {
+    editorKeydown(event);
+    return;
+  }
   // In the search box: Enter ranks, Escape clears.
   if (event.target.id === "search") {
     if (event.key === "Enter" && !event.isComposing) {
@@ -254,6 +303,11 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   input.focus();
   input.select();
+});
+
+// Escape's pass for Tab lasts only while the editor keeps the focus.
+document.addEventListener("focusin", () => {
+  tabLeaves = false;
 });
 
 document.addEventListener("click", (event) => {
