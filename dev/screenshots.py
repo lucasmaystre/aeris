@@ -96,6 +96,7 @@ VIEWS: dict[str, Callable[[Page], None]] = {
     "note-raw": raw,
     "note-wide": go("/n/13"),
     "note-lists": go("/n/14"),
+    "note-nested": go("/n/15"),
     "edit": edit,
     "new": new,
     "filter": search("kubernetes"),

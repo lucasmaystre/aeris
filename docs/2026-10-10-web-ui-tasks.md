@@ -235,6 +235,27 @@ From H.1 (2026-10-12):
   Automatic" with a mouse connected), not the app: measured 15 px with and without daisyUI's
   `scrollbar-color`. Left alone.
 
+From H.5 (2026-12-30):
+
+- The typography plugin's defaults behind three complaints (notes 79 and 80): a nested list had
+  0.75em above and below it (12 px, on top of the 4 px between items), links were weight 500, and
+  quotes weight 500, italic and wrapped in curly quotes. Now, after GitHub's markdown: nested lists
+  add no margin, links are body weight with a thin underline (1 px, 40% of the accent, full on
+  hover), quotes upright at body weight with a 0.25em bar. Body text 1.6 line height (was 1.75),
+  1em between paragraphs, lists and quotes (was 1.25em); GitHub uses 1.5, but our column is wider
+  (about 95 characters).
+- Items stay 0.25em apart: in note 80, many items wrap, and the gap is what tells the next item
+  from an item's second line.
+- Quotes in muted text, 60% like the app's metadata (GitHub mutes them too), with a bar at 20%.
+  Body colour was tried for note 79, where the quoted brief is the point of the note; the user
+  preferred grey. New fixture `15-bookshelf.md` (nested lists, links, a quote), gallery
+  view `note-nested`.
+- The sandbox and the `db` tests can't reach the test branch: Neon rejects the password in
+  `AERIS_TEST_DATABASE_URL`. Checked with static pages instead: fixtures rendered by
+  `render_markdown` with the built CSS.
+- The virtualenv still pointed at the repo's old path (`~/Downloads/aeris`), so `scripts/css.sh`
+  couldn't start Tailwind: rebuilt with `uv sync --reinstall`.
+
 ## Phase A: Tooling
 
 - [x] A.1 UI sandbox: one command for a seeded dev server on the test branch (fixture notes, dev
@@ -301,6 +322,8 @@ button. Desktop stays pixel-identical.
   (setting `value` or `setRangeText` empties the undo history); skip while `isComposing`. A way
   out with the keyboard: Cmd+Enter saves, Escape lets the next Tab move focus. Indenting whole
   selected lines, or a list item from anywhere on its line, only if missed.
+- [x] H.5 Note typography after GitHub's: nested lists without extra margin, links and quotes at
+  body weight (quotes upright, no curly quotes), line height 1.6, 1em between blocks
 
 ## Backlog
 
