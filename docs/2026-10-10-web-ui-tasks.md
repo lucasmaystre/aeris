@@ -250,9 +250,11 @@ From H.5 (2026-12-30):
   Body colour was tried for note 79, where the quoted brief is the point of the note; the user
   preferred grey. New fixture `15-bookshelf.md` (nested lists, links, a quote), gallery
   view `note-nested`.
-- The sandbox and the `db` tests can't reach the test branch: Neon rejects the password in
-  `AERIS_TEST_DATABASE_URL`. Checked with static pages instead: fixtures rendered by
-  `render_markdown` with the built CSS.
+- The sandbox and the `db` tests couldn't reach the test branch: it had been deleted, with
+  `backup-2026-10-09`; only production was left. Checked with static pages meanwhile (fixtures
+  rendered by `render_markdown` with the built CSS). A new branch `test`, schema only (no real
+  notes ever on it), its empty tables dropped so migrations run from scratch (its
+  `schema_migrations` was empty too). All 80 `db` tests pass; gallery taken.
 - The virtualenv still pointed at the repo's old path (`~/Downloads/aeris`), so `scripts/css.sh`
   couldn't start Tailwind: rebuilt with `uv sync --reinstall`.
 
